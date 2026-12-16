@@ -768,7 +768,7 @@
     },
     "break_death_right": {
       "type": "death",
-      "draw": "break_death_right",
+      "clip": "break_death_right.mp4",
       "deathId": "004",
       "card": {
         "violation": "Unauthorized Snack Retrieval",
@@ -777,7 +777,7 @@
       },
       "captions": [
         {
-          "at": 2.1,
+          "at": 6.6,
           "who": "Cheryl",
           "text": "The snack machine has been notified of your interest."
         }
