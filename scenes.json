@@ -728,9 +728,8 @@
     },
     "break_intro": {
       "type": "reflex",
-      "draw": "break_intro",
-      "decisionAt": 4.0,
-      "window": 1.5,
+      "decisionAt": 7.6,
+      "window": 2.2,
       "prompt": [
         "left",
         "right",
@@ -748,7 +747,8 @@
           "who": "Cheryl",
           "text": "Welcome to the Break Room. Snacks are complimentary. The snack machine is not."
         }
-      ]
+      ],
+      "clip": "break_intro_walk.mp4"
     },
     "break_dodge": {
       "type": "success",
