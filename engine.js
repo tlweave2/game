@@ -295,6 +295,8 @@ function say(c) {
 
 function speakLine(c) {
   const est = c.hold || 2600 + c.text.length * 38;
+  // The clip's own soundtrack speaks this line: show the caption, add no voice.
+  if (c.inClip) { showCaption(c, est); voiceNext(); return; }
   showCaption(c, est);
   music.duck(est);
   if (c.audio) {

@@ -709,20 +709,22 @@
     },
     "desmond_hello": {
       "type": "cutscene",
-      "draw": "desmond_hello",
       "next": "break_intro",
       "captions": [
         {
-          "at": 0.3,
+          "at": 0.6,
           "who": "Desmond",
-          "text": "Look at that. Already filling forms. I like this one."
+          "text": "Look at that. Already filling forms. I like this one.",
+          "inClip": true,
+          "hold": 5800
         },
         {
-          "at": 4.0,
+          "at": 6.6,
           "who": "Cheryl",
           "text": "Please proceed to the Break Room for your mandatory welcome cake."
         }
-      ]
+      ],
+      "clip": "desmond_hello.mp4"
     },
     "break_intro": {
       "type": "reflex",
