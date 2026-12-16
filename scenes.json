@@ -752,7 +752,7 @@
     },
     "break_dodge": {
       "type": "success",
-      "draw": "break_dodge",
+      "clip": "break_success_dodge.mp4",
       "next": "coffee_intro",
       "stamp": {
         "id": "snack",
@@ -760,7 +760,7 @@
       },
       "captions": [
         {
-          "at": 1.3,
+          "at": 3.0,
           "who": "Cheryl",
           "text": "Excellent lane discipline. Please enjoy one dented snack."
         }
@@ -786,7 +786,7 @@
     },
     "break_death_stop": {
       "type": "death",
-      "draw": "break_death_stop",
+      "clip": "break_death_stop.mp4",
       "deathId": "005",
       "card": {
         "violation": "Loitering Beneath a Snack Dispensing Unit",
@@ -795,7 +795,7 @@
       },
       "captions": [
         {
-          "at": 2.1,
+          "at": 7.0,
           "who": "Cheryl",
           "text": "Standing still is only safe when the hazard is a laser."
         }
