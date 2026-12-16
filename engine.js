@@ -1,7 +1,9 @@
 // Orientation Day player. No build step; the face finder (MediaPipe) loads from a CDN on demand.
 // Scene graph lives in scenes.json; this file only knows how to play it.
 
-import * as music from './music.js?v=16';
+import * as music from './music.js?v=17';
+import * as sfx from './sfx.js?v=17';
+import { DrawnClip } from './drawn.js?v=17';
 
 const $ = (s) => document.querySelector(s);
 const stage = $('#stage');
@@ -65,6 +67,13 @@ function save() {
 // ------------------------------------------------------------------ clip pool
 function getClip(file) {
   let v = pool.get(file);
+  if (!v && file.startsWith('draw:')) {
+    // A drawn scene (drawn.js) standing in for a clip that is not rendered yet.
+    v = new DrawnClip(file.slice(5));
+    stage.insertBefore(v.el, faceCanvas);
+    pool.set(file, v);
+    return v;
+  }
   if (!v) {
     v = spares.pop();
     if (!v) {
@@ -87,7 +96,9 @@ function getClip(file) {
 // Run inside a user gesture. Starting and pausing each idle clip marks the element
 // as allowed to play with sound later (Safari), and makes iOS start buffering it.
 function unlock() {
+  sfx.unlock();
   for (const v of [...pool.values(), ...spares]) {
+    if (v.drawn) continue;
     if (v.dataset.unlocked || !v.paused || v.classList.contains('active')) continue;
     v.dataset.unlocked = '1';
     const p = v.play();
@@ -99,6 +110,7 @@ function unlock() {
 function prune(keep) {
   for (const [file, v] of pool) {
     if (!keep.has(file) && !v.classList.contains('active')) {
+      if (v.drawn) { v.destroy(); pool.delete(file); continue; }
       v.pause();
       v.onended = null;
       v.removeAttribute('src');
@@ -128,6 +140,7 @@ const once = (el, ev, ms = 4000) =>
   });
 
 async function whenReady(v) {
+  if (v.drawn) { v.currentTime = 0; await v.ready; return; }
   try { v.currentTime = 0; } catch (e) { /* not seekable yet */ }
   if (v.seeking) await once(v, 'seeked');
   if (v.readyState < 3) await once(v, 'canplay');
@@ -276,7 +289,7 @@ function answer(action) {
 const voice = { cur: null, queue: [], idle: [] };
 
 function say(c) {
-  if (c.audio && (voice.cur || voice.queue.length)) { voice.queue.push(c); return; }
+  if (voice.cur || voice.queue.length) { voice.queue.push(c); return; }
   speakLine(c);
 }
 
@@ -292,8 +305,14 @@ function speakLine(c) {
     a.onended = next;
     a.onerror = () => { speak(c.text); next(); };
     a.play().catch(() => { speak(c.text); next(); });
-  } else if (state.opts.tts) {
-    speak(c.text);
+  } else {
+    if (state.opts.tts) speak(c.text);
+    // Lines with no recording yet still hold the scene long enough to read them.
+    if (state.opts.captions || state.opts.tts) {
+      const hold = { textOnly: true, timer: 0, pause() { clearTimeout(this.timer); } };
+      voice.cur = hold;
+      hold.timer = setTimeout(() => { if (voice.cur !== hold) return; voice.cur = null; voiceNext(); }, 900 + c.text.length * 42);
+    }
   }
 }
 
@@ -323,7 +342,7 @@ function afterVoice(fn) {
 function hushVoice(hard) {
   voice.queue = [];
   voice.idle = [];
-  if (hard && voice.cur) { voice.cur.onended = voice.cur.onerror = null; voice.cur.pause(); voice.cur = null; }
+  if (voice.cur && (hard || voice.cur.textOnly)) { voice.cur.onended = voice.cur.onerror = null; voice.cur.pause(); voice.cur = null; }
 }
 
 function speak(text) {
@@ -433,10 +452,13 @@ function drawFace(sc, t, v) {
   const f = sc.faceOverlay;
   const W = faceCanvas.width, H = faceCanvas.height;
   faceCtx.clearRect(0, 0, W, H);
-  if (!f || !state.face) return;
-  const p = facePose(f, t);
+  if (!state.face) return;
+  // Drawn scenes know where they put the hero's head; clips use the tracked overlay.
+  const drawnClip = v && v.drawn;
+  if (!drawnClip && !f) return;
+  const p = drawnClip ? v.facePose : facePose(f, t);
   if (!p) { light = [1, 1, 1]; return; }
-  const face = v ? litFace(state.face, sampleLight(v, p)) : state.face;
+  const face = v && !drawnClip ? litFace(state.face, sampleLight(v, p)) : state.face;
   const cx = (sc.flip ? 1 - p.cx : p.cx) * W, cy = p.cy * H;
   const rx = (p.w / 2) * W * FACE_SCALE, ry = (p.h / 2) * H * FACE_SCALE;
   faceCtx.save();
@@ -875,9 +897,18 @@ function showEnd(sc) {
   ul.innerHTML = '';
   if (!state.file.length) ul.innerHTML = '<li>No documents on file.</li>';
   state.file.forEach((f) => { const li = document.createElement('li'); li.textContent = f.label; ul.appendChild(li); });
-  $('#endStats').textContent = `Incidents this shift: ${state.deaths}`;
+  $('#endStats').textContent = `Incidents this shift: ${state.deaths}. Performance rating: ${rating(state.deaths)}.`;
   $('#end').hidden = false;
   $('#endAgain').focus({ preventScroll: true });
+}
+
+// The end screen's verdict, by how many times the new hire was re-onboarded.
+function rating(n) {
+  if (n === 0) return 'Employee of the Month';
+  if (n <= 3) return 'Valued Team Member';
+  if (n <= 8) return 'Acceptable Risk';
+  if (n <= 15) return 'Frequent Re-onboarder';
+  return 'Cost Center';
 }
 
 // Back to the title screen. A web page cannot close its own tab, so this is "exit".
@@ -1023,11 +1054,35 @@ function wire() {
   });
 }
 
+// "extends": "other" copies another scene and overrides what this one sets
+// (the checkpoint respawns reuse the pod scene this way). "draw": "name" plays
+// a drawn scene from drawn.js until a real clip is given in "clip".
+function normalize(raw) {
+  const out = {};
+  const build = (id, seen = new Set()) => {
+    if (out[id]) return out[id];
+    const sc = raw[id];
+    if (!sc) return null;
+    let merged = sc;
+    if (sc.extends && !seen.has(id)) {
+      seen.add(id);
+      const base = build(sc.extends, seen) || {};
+      merged = { ...base, ...sc };
+      delete merged.extends;
+    }
+    if (sc.draw && !sc.clip) merged = { ...merged, clip: 'draw:' + sc.draw };
+    out[id] = merged;
+    return merged;
+  };
+  Object.keys(raw).forEach((id) => build(id));
+  return out;
+}
+
 async function boot() {
   loadSave();
   const res = await fetch('scenes.json', { cache: 'no-cache' });
   data = await res.json();
-  scenes = data.scenes;
+  scenes = normalize(data.scenes);
   $('#title').textContent = data.title;
   $('#tagline').textContent = data.tagline;
   $('#optMusic').checked = !music.isMuted();

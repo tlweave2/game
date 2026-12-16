@@ -120,6 +120,8 @@ dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; font-variant-numeric: 
 .quote span { display: block; font: 500 11px/1.6 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tan); }
 ul.plain { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 ul.plain li { padding: 8px 10px; background: var(--ink-2); border-left: 3px solid var(--tan); }
+#endFile { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr)); }
+#endFile li { padding: 5px 8px; }
 #galleryList li b { font: 500 13px var(--mono); color: var(--tan); margin-right: 6px; }
 #galleryList li em { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); font-style: normal; }
 #galleryList li.locked { opacity: 0.6; }
@@ -256,4 +258,4 @@ ul.plain li { padding: 8px 10px; background: var(--ink-2); border-left: 3px soli
 
 <!-- Bump ?v= on every change to engine.js or music.js. GitHub Pages lets browsers cache
      files for 10 minutes, and a fresh page with a stale script leaves new buttons dead. -->
-<script type="module" src="engine.js?v=16"></script>
+<script type="module" src="engine.js?v=17"></script>
