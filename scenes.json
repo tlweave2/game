@@ -728,7 +728,7 @@
     },
     "break_intro": {
       "type": "reflex",
-      "decisionAt": 7.6,
+      "decisionAt": 5.6,
       "window": 2.2,
       "prompt": [
         "left",
@@ -777,7 +777,7 @@
       },
       "captions": [
         {
-          "at": 6.6,
+          "at": 6.0,
           "who": "Cheryl",
           "text": "The snack machine has been notified of your interest."
         }
@@ -795,7 +795,7 @@
       },
       "captions": [
         {
-          "at": 7.0,
+          "at": 6.8,
           "who": "Cheryl",
           "text": "Standing still is only safe when the hazard is a laser."
         }
@@ -861,7 +861,7 @@
     "copy_intro": {
       "type": "reflex",
       "clip": "copy_intro.mp4",
-      "decisionAt": 4.6,
+      "decisionAt": 3.1,
       "window": 2.2,
       "prompt": [
         "left",
@@ -937,7 +937,7 @@
     "shred_intro": {
       "type": "reflex",
       "clip": "shred_intro.mp4",
-      "decisionAt": 3.2,
+      "decisionAt": 2.2,
       "window": 2.4,
       "prompt": [
         "left",
