@@ -860,9 +860,9 @@
     },
     "copy_intro": {
       "type": "reflex",
-      "draw": "copy_intro",
-      "decisionAt": 3.0,
-      "window": 1.4,
+      "clip": "copy_intro.mp4",
+      "decisionAt": 4.6,
+      "window": 2.2,
       "prompt": [
         "left",
         "right",
@@ -876,7 +876,7 @@
       "timeout": "copy_death_left",
       "captions": [
         {
-          "at": 0.3,
+          "at": 0.6,
           "who": "Cheryl",
           "text": "The Copy Room is printing your welcome packet. Please stand where the floor says."
         }
@@ -936,9 +936,9 @@
     },
     "shred_intro": {
       "type": "reflex",
-      "draw": "shred_intro",
-      "decisionAt": 1.6,
-      "window": 1.6,
+      "clip": "shred_intro.mp4",
+      "decisionAt": 3.2,
+      "window": 2.4,
       "prompt": [
         "left",
         "right",
@@ -952,7 +952,7 @@
       "timeout": "shred_death",
       "captions": [
         {
-          "at": 0.2,
+          "at": 0.6,
           "who": "Cheryl",
           "text": "Anything left on the floor is recycled automatically."
         }
