@@ -804,9 +804,8 @@
     },
     "coffee_intro": {
       "type": "reflex",
-      "draw": "coffee_intro",
-      "decisionAt": 2.7,
-      "window": 1.4,
+      "decisionAt": 2.2,
+      "window": 1.6,
       "prompt": [
         "jump",
         "stop"
@@ -822,7 +821,8 @@
           "who": "Cheryl",
           "text": "The cake is past the coffee machine. The coffee machine is having a hard day."
         }
-      ]
+      ],
+      "clip": "coffee_intro.mp4"
     },
     "coffee_jump": {
       "type": "success",
@@ -842,7 +842,6 @@
     },
     "coffee_death": {
       "type": "death",
-      "draw": "coffee_death",
       "deathId": "006",
       "card": {
         "violation": "Unauthorized Beverage Contact",
@@ -851,12 +850,13 @@
       },
       "captions": [
         {
-          "at": 2.2,
+          "at": 3.0,
           "who": "Cheryl",
           "text": "Coffee is a privilege. Swimming in it is not."
         }
       ],
-      "retry": "respawn_coffee"
+      "retry": "respawn_coffee",
+      "clip": "coffee_death.mp4"
     },
     "copy_intro": {
       "type": "reflex",
@@ -884,7 +884,6 @@
     },
     "copy_dodge": {
       "type": "success",
-      "draw": "copy_dodge",
       "next": "shred_intro",
       "stamp": {
         "id": "packet",
@@ -892,11 +891,12 @@
       },
       "captions": [
         {
-          "at": 1.4,
+          "at": 6.6,
           "who": "Cheryl",
           "text": "Your welcome packet is ready. All four thousand pages."
         }
-      ]
+      ],
+      "clip": "copy_dodge.mp4"
     },
     "copy_death_left": {
       "type": "death",
